@@ -127,6 +127,8 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => {
   if (!el) throw new Error(`missing #${id}`);
   return el as T;
 };
+const $opt = <T extends HTMLElement = HTMLElement>(id: string) =>
+  document.getElementById(id) as T | null;
 const esc = (s: unknown) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const short = (a: string) => (a.length > 14 ? `${a.slice(0, 8)}…${a.slice(-6)}` : a);
@@ -224,7 +226,7 @@ function renderWallet() {
     <span class="mono">${esc(short(state.account))}</span>
     <span class="hint">${state.ethBalance !== null ? `${fmt(state.ethBalance, 18, 6)} test ETH` : ""}</span>
     ${wrong ? `<button id="switchBtn" class="warn">Switch to GIWA Sepolia</button>` : ""}`;
-  $("switchBtn")?.addEventListener("click", () => void switchChain());
+  $opt("switchBtn")?.addEventListener("click", () => void switchChain());
 }
 
 async function connectWallet() {
@@ -651,7 +653,7 @@ function renderCurve() {
       <p><button id="migratePreviewBtn" class="warn">Preview migration</button></p>` : ""}
     ${st.status === 3 ? `<div class="notice good"><b>Graduated.</b> Canonical pool: ${addrLink(st.canonicalPool)}. Trade there with the concentrated-pool flow; curve trading is closed.</div>` : ""}
     ${st.status === 1 ? `<p class="hint">Reaching the target makes the curve <b>Ready to migrate</b> — it does not graduate automatically. A separate migration transaction creates the pool.</p>` : ""}`;
-  $("migratePreviewBtn")?.addEventListener("click", () => void previewMigrate());
+  $opt("migratePreviewBtn")?.addEventListener("click", () => void previewMigrate());
 }
 
 async function recentLaunches() {
