@@ -342,7 +342,8 @@ function isBlockedConfig(snap: ConfigSnapshot): boolean {
   );
 }
 
-async function loadConfig(id: bigint) {
+async function loadConfig(id: bigint, opts?: { keepPreset?: boolean }) {
+  if (!opts?.keepPreset) state.selectedPreset = null;
   const block = await freshBlock();
   await verifyCore(block);
   const snap = await getAmmoraV4ConfigAtBlock(publicClient, LAUNCH.configRegistry, id, block);
@@ -468,7 +469,7 @@ async function choosePreset(p: Preset) {
     `Preset selected: <b>${bpsPct(p.cliffFeeBps)} total curve fee</b>, creator share ${bpsPct(p.creatorShareBps)}. ` +
     `Loading example Config #${p.exampleConfigIds[0].toString()} for review. To earn the partner fee yourself, register your own Config from this template (button below) so the recipient is your wallet.`,
     "good");
-  await loadConfig(p.exampleConfigIds[0]);
+  await loadConfig(p.exampleConfigIds[0], { keepPreset: true });
 }
 
 /** Register operator's own Config: clone loaded template, preset fee, own recipients. Preview first. */
@@ -517,7 +518,7 @@ async function previewRegisterConfig() {
         const created = parseAmmoraV4ConfigCreatedReceipt(receipt, LAUNCH.configRegistry);
         log(`<b>Config registered:</b> #${created.configId.toString()} hash <span class="mono">${esc(created.configHash)}</span>`);
         state.selectedPreset = preset;
-        await loadConfig(created.configId);
+        await loadConfig(created.configId, { keepPreset: true });
       },
     });
   } catch (e) {
